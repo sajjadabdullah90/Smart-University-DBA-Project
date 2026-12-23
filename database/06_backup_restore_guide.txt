@@ -1,0 +1,18 @@
+BACKUP AND RESTORE (Oracle Data Pump)
+
+Run these commands in Windows Command Prompt or PowerShell on the computer hosting Oracle.
+Use the Oracle DIRECTORY object DATA_PUMP_DIR (usually available in XE).
+
+1) Check directory:
+   sqlplus UNIVERSITY_APP@localhost:1521/XEPDB1
+   SELECT directory_name, directory_path FROM all_directories WHERE directory_name='DATA_PUMP_DIR';
+
+2) Export schema (run in Command Prompt, not SQL*Plus):
+   expdp system@localhost:1521/XEPDB1 schemas=UNIVERSITY_APP directory=DATA_PUMP_DIR dumpfile=university_app_backup.dmp logfile=university_app_export.log
+
+3) Import schema (restore; be careful because it can create duplicate objects):
+   impdp system@localhost:1521/XEPDB1 schemas=UNIVERSITY_APP directory=DATA_PUMP_DIR dumpfile=university_app_backup.dmp logfile=university_app_import.log
+
+Oracle may prompt for SYSTEM password. Keep the password private.
+The dump file is stored in Oracle's server-side DATA_PUMP_DIR path, not necessarily the project folder.
+

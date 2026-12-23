@@ -1,0 +1,28 @@
+-- Two-session transaction and row-lock demonstration.
+-- Run against fictional demo records only. Do not use a real student record.
+-- Open TWO SQL Developer worksheets connected as UNIVERSITY_APP to XEPDB1.
+--
+-- SESSION A:
+-- 1. Choose a demo roll number and run:
+--    SELECT student_id, roll_no, phone FROM students
+--    WHERE roll_no = 'CS-2026-001' FOR UPDATE;
+-- 2. Keep this transaction open. Do not COMMIT yet.
+--
+-- SESSION B:
+-- 3. Run the matching UPDATE below. It waits while Session A owns the row lock:
+--    UPDATE students SET phone = '03000000000'
+--    WHERE roll_no = 'CS-2026-001';
+--
+-- SESSION A:
+-- 4. Release the lock without changing the saved value:
+--    ROLLBACK;
+--
+-- SESSION B:
+-- 5. The UPDATE now completes. Undo the demonstration change:
+--    ROLLBACK;
+--
+-- Verification (either session):
+--    SELECT roll_no, phone FROM students WHERE roll_no = 'CS-2026-001';
+--
+-- Expected: Session B waits for Session A, then continues after rollback.
+-- This demonstrates Oracle row-level locking and transaction isolation.
